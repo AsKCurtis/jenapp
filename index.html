@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JANET APPIAH Herbal Shop - Sales Record System</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Login Container (Hidden by default) -->
+    <div id="loginContainer" class="login-container">
+        <div class="login-card">
+            <h2>🌿 JANET APPIAH Herbal Shop</h2>
+            <p class="login-subtitle">Sales Record System</p>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Username:</label>
+                    <input type="text" id="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password:</label>
+                    <input type="password" id="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Login</button>
+            </form>
+            <p class="login-hint">Default: admin / herbal123</p>
+        </div>
+    </div>
+
+    <!-- Main Application (Hidden by default) -->
+    <div id="mainApp" class="main-app" style="display: none;">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>🌿 JANET APPIAH Herbal Shop</h1>
+                <p class="subtitle">Sales Record System</p>
+                <button id="logoutBtn" class="btn btn-secondary btn-sm">Logout</button>
+            </div>
+        </header>
+
+        <!-- Main Container -->
+        <div class="container">
+            <!-- Dashboard Summary Cards -->
+            <section class="dashboard-summary">
+                <div class="summary-card">
+                    <h3>Today's Revenue</h3>
+                    <p class="summary-value" id="dailyRevenue">₵0.00</p>
+                </div>
+                <div class="summary-card">
+                    <h3>Today's Profit</h3>
+                    <p class="summary-value" id="dailyProfit">₵0.00</p>
+                </div>
+                <div class="summary-card">
+                    <h3>Total Revenue</h3>
+                    <p class="summary-value" id="totalRevenue">₵0.00</p>
+                </div>
+                <div class="summary-card">
+                    <h3>Total Profit</h3>
+                    <p class="summary-value" id="totalProfit">₵0.00</p>
+                </div>
+            </section>
+
+            <!-- Sales Form -->
+            <section class="form-section">
+                <h2>Add New Sale</h2>
+                <form id="salesForm" class="sales-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="date">Date:</label>
+                            <input type="date" id="date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="itemName">Item Name:</label>
+                            <select id="itemName" required>
+                                <option value="">-- Select an Item --</option>
+                                <option value="Taabea Mix">Taabea Mix</option>
+                                <option value="3P Garlic Mix">3P Garlic Mix</option>
+                                <option value="Haccer MIx">Haccer MIx</option>
+                                <option value="Kongo Ointiment">Kongo Ointiment</option>
+                                <option value="Impresser Caps">Impresser Caps</option>
+                                <option value="Chochoo Soap">Chochoo Soap</option>
+                                <option value="Gifas Caps">Gifas Caps</option>
+                                <option value="Lucky V. Care">Lucky V. Care</option>
+                                <option value="Masada">Masada</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="quantity">Quantity Sold:</label>
+                            <input type="number" id="quantity" min="1" step="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="costPrice">Cost Price (₵):</label>
+                            <input type="number" id="costPrice" min="0" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="sellingPrice">Selling Price (₵):</label>
+                            <input type="number" id="sellingPrice" min="0" step="0.01" required>
+                        </div>
+                    </div>
+                    <div class="calculated-fields">
+                        <div class="form-group">
+                            <label>Total Cost:</label>
+                            <input type="text" id="totalCost" readonly class="calculated">
+                        </div>
+                        <div class="form-group">
+                            <label>Total Revenue:</label>
+                            <input type="text" id="totalRevenueField" readonly class="calculated">
+                        </div>
+                        <div class="form-group">
+                            <label>Profit:</label>
+                            <input type="text" id="profit" readonly class="calculated">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add Sale Record</button>
+                </form>
+            </section>
+
+            <!-- Search and Filter Section -->
+            <section class="search-filter-section">
+                <div class="view-selector">
+                    <h3>View Records By:</h3>
+                    <div class="view-buttons">
+                        <button class="btn btn-primary view-btn active" data-view="date">📅 Date</button>
+                        <button class="btn btn-secondary view-btn" data-view="week">📆 Week</button>
+                        <button class="btn btn-secondary view-btn" data-view="month">📋 Month</button>
+                        <button class="btn btn-secondary view-btn" data-view="year">📊 Year</button>
+                    </div>
+                </div>
+                <div class="search-filter-row">
+                    <div class="form-group">
+                        <input type="text" id="searchInput" placeholder="Search by item name...">
+                    </div>
+                    <div class="form-group">
+                        <input type="date" id="filterDate" placeholder="Filter by date">
+                    </div>
+                    <button id="clearFilterBtn" class="btn btn-secondary">Clear Filter</button>
+                </div>
+            </section>
+
+            <!-- Action Buttons -->
+            <section class="action-buttons">
+                <button id="exportCsvBtn" class="btn btn-success">📊 Export to CSV</button>
+                <button id="clearAllBtn" class="btn btn-danger">🗑️ Clear All Records</button>
+                <button id="toggleChartBtn" class="btn btn-info">📈 Show Chart</button>
+            </section>
+
+            <!-- Sales Table -->
+            <section class="table-section">
+                <h2>Sales Records</h2>
+                <div class="table-container">
+                    <table id="salesTable" class="sales-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Item Name</th>
+                                <th>Quantity</th>
+                                <th>Cost Price</th>
+                                <th>Selling Price</th>
+                                <th>Total Cost</th>
+                                <th>Total Revenue</th>
+                                <th>Profit</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="salesTableBody">
+                            <!-- Records will be inserted here -->
+                        </tbody>
+                    </table>
+                    <div id="noRecords" class="no-records" style="display: none;">
+                        <p>No sales records found. Add your first sale above!</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Chart Section (Hidden by default) -->
+            <section id="chartSection" class="chart-section" style="display: none;">
+                <h2>Profit Trends</h2>
+                <div class="chart-container">
+                    <canvas id="profitChart"></canvas>
+                </div>
+            </section>
+
+            <!-- Monthly Summary Section -->
+            <section class="monthly-summary">
+                <h2>Monthly Summary</h2>
+                <div id="monthlySummaryContent">
+                    <!-- Monthly summary will be generated here -->
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <h3>Confirm Action</h3>
+            <p id="confirmMessage">Are you sure you want to proceed?</p>
+            <div class="modal-buttons">
+                <button id="confirmYes" class="btn btn-danger">Yes</button>
+                <button id="confirmNo" class="btn btn-secondary">No</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
