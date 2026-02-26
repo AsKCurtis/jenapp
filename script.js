@@ -6,9 +6,10 @@ let salesRecords = [];
 let editingId = null;
 let profitChart = null;
 let currentViewMode = 'date'; // 'date', 'week', 'month', 'year'
+let customItems = {}; // Store custom items with their prices
 
 // Item Prices Database
-const itemPrices = {
+const defaultItemPrices = {
     "Taabea Mix": { costPrice: 23, sellingPrice: 30 },
     "3P Garlic Mix": { costPrice: 38, sellingPrice: 45 },
     "Haccer MIx": { costPrice: 34, sellingPrice: 40 },
@@ -16,9 +17,12 @@ const itemPrices = {
     "Impresser Caps": { costPrice: 70, sellingPrice: 100 },
     "Chochoo Soap": { costPrice: 10, sellingPrice: 15 },
     "Gifas Caps": { costPrice: 28, sellingPrice: 35 },
-    "Lucky V. Care": { costPrice: 30, sellingPrice: 35 },
-    "Masada": { costPrice: 20, sellingPrice: 25 }
+    "Lucky V. Care": { costPrice: 12, sellingPrice: 18 },
+    "Masada": { costPrice: 25, sellingPrice: 32 }
 };
+
+// Combined item prices (default + custom)
+let itemPrices = { ...defaultItemPrices };
 
 // DOM Elements
 const loginContainer = document.getElementById('loginContainer');
@@ -35,6 +39,7 @@ const confirmNo = document.getElementById('confirmNo');
 
 // Form Elements
 const dateInput = document.getElementById('date');
+const itemSelectInput = document.getElementById('itemSelect');
 const itemNameInput = document.getElementById('itemName');
 const quantityInput = document.getElementById('quantity');
 const costPriceInput = document.getElementById('costPrice');
@@ -78,6 +83,9 @@ document.addEventListener('DOMContentLoaded', function() {
     // Load sales records from localStorage
     loadSalesRecords();
     
+    // Load custom items from localStorage
+    loadCustomItems();
+    
     // Event Listeners
     setupEventListeners();
     
@@ -103,7 +111,8 @@ function setupEventListeners() {
     salesForm.addEventListener('submit', handleSalesSubmit);
     
     // Item Selection
-    itemNameInput.addEventListener('change', handleItemSelection);
+    itemSelectInput.addEventListener('change', handleItemSelectChange);
+    itemNameInput.addEventListener('input', handleCustomItemInput);
     
     // Form Calculations
     quantityInput.addEventListener('input', calculateTotals);
@@ -167,22 +176,51 @@ function handleLogout() {
 }
 
 // Sales Form Functions
-function handleItemSelection() {
-    const selectedItem = itemNameInput.value;
+function handleItemSelectChange() {
+    const selectedItem = itemSelectInput.value;
     
-    if (selectedItem && itemPrices[selectedItem]) {
-        // Auto-populate prices
+    if (selectedItem === 'custom') {
+        // Show text input, hide dropdown
+        itemSelectInput.style.display = 'none';
+        itemNameInput.style.display = 'block';
+        itemNameInput.focus();
+        
+        // Clear prices for custom items
+        costPriceInput.value = '';
+        sellingPriceInput.value = '';
+        calculateTotals();
+    } else if (selectedItem && itemPrices[selectedItem]) {
+        // Auto-populate prices for selected items
         costPriceInput.value = itemPrices[selectedItem].costPrice;
         sellingPriceInput.value = itemPrices[selectedItem].sellingPrice;
+        
+        // Set text input value and hide it
+        itemNameInput.value = selectedItem;
+        itemNameInput.style.display = 'none';
         
         // Calculate totals
         calculateTotals();
     } else {
-        // Clear prices if no item selected
+        // Clear everything
+        itemNameInput.value = '';
+        itemNameInput.style.display = 'none';
+        itemSelectInput.style.display = 'block';
         costPriceInput.value = '';
         sellingPriceInput.value = '';
         calculateTotals();
     }
+}
+
+function handleCustomItemInput() {
+    // For custom items, prices are entered manually
+    // Just recalculate totals when quantity changes
+    calculateTotals();
+}
+
+function handleItemSelection() {
+    // This function is kept for backward compatibility
+    // but the main logic is now in handleItemSelectChange
+    handleItemSelectChange();
 }
 
 function calculateTotals() {
@@ -202,13 +240,22 @@ function calculateTotals() {
 function handleSalesSubmit(e) {
     e.preventDefault();
     
+    const itemName = itemNameInput.value.trim();
+    const costPrice = parseFloat(costPriceInput.value);
+    const sellingPrice = parseFloat(sellingPriceInput.value);
+    
+    // Save custom item if it doesn't exist in default items
+    if (!defaultItemPrices[itemName] && itemSelectInput.value === 'custom') {
+        addCustomItem(itemName, costPrice, sellingPrice);
+    }
+    
     const saleData = {
         id: editingId || Date.now().toString(),
         date: dateInput.value,
-        itemName: itemNameInput.value.trim(),
+        itemName: itemName,
         quantity: parseInt(quantityInput.value),
-        costPrice: parseFloat(costPriceInput.value),
-        sellingPrice: parseFloat(sellingPriceInput.value),
+        costPrice: costPrice,
+        sellingPrice: sellingPrice,
         totalCost: parseFloat(totalCostInput.value),
         totalRevenue: parseFloat(totalRevenueFieldInput.value),
         profit: parseFloat(profitInput.value)
@@ -233,6 +280,11 @@ function handleSalesSubmit(e) {
     // Reset form
     salesForm.reset();
     dateInput.valueAsDate = new Date();
+    
+    // Reset dual input system
+    itemSelectInput.style.display = 'block';
+    itemNameInput.style.display = 'none';
+    
     calculateTotals();
     
     // Update UI
@@ -876,9 +928,91 @@ function formatMonth(monthString) {
     });
 }
 
+// Edit Record Function for Dual Input System
+function editRecord(id) {
+    const record = salesRecords.find(r => r.id === id);
+    if (!record) return;
+    
+    // Populate form with record data
+    dateInput.value = record.date;
+    quantityInput.value = record.quantity;
+    costPriceInput.value = record.costPrice;
+    sellingPriceInput.value = record.sellingPrice;
+    
+    // Handle item selection for dual input
+    if (itemPrices[record.itemName]) {
+        // Item exists in dropdown
+        itemSelectInput.value = record.itemName;
+        itemNameInput.value = record.itemName;
+        itemSelectInput.style.display = 'block';
+        itemNameInput.style.display = 'none';
+    } else {
+        // Custom item
+        itemSelectInput.value = 'custom';
+        itemNameInput.value = record.itemName;
+        itemSelectInput.style.display = 'none';
+        itemNameInput.style.display = 'block';
+    }
+    
+    calculateTotals();
+    
+    // Set editing mode
+    editingId = id;
+    salesForm.querySelector('button[type="submit"]').textContent = 'Update Record';
+    
+    // Scroll to form
+    salesForm.scrollIntoView({ behavior: 'smooth' });
+}
+
 // Close modal when clicking outside
 window.onclick = function(event) {
     if (event.target === confirmModal) {
         closeModal();
     }
+}
+
+// Custom Items localStorage Functions
+function saveCustomItems() {
+    localStorage.setItem('herbalShopCustomItems', JSON.stringify(customItems));
+}
+
+function loadCustomItems() {
+    const stored = localStorage.getItem('herbalShopCustomItems');
+    if (stored) {
+        customItems = JSON.parse(stored);
+        // Update itemPrices to include custom items
+        itemPrices = { ...defaultItemPrices, ...customItems };
+        updateDropdownOptions();
+    }
+}
+
+function addCustomItem(itemName, costPrice, sellingPrice) {
+    if (!defaultItemPrices[itemName]) {
+        customItems[itemName] = { costPrice, sellingPrice };
+        itemPrices[itemName] = { costPrice, sellingPrice };
+        saveCustomItems();
+        updateDropdownOptions();
+    }
+}
+
+function updateDropdownOptions() {
+    // Clear existing options except the first and custom option
+    while (itemSelectInput.options.length > 1) {
+        itemSelectInput.remove(1);
+    }
+    
+    // Add all items (default + custom)
+    const allItems = Object.keys(itemPrices).sort();
+    allItems.forEach(item => {
+        const option = document.createElement('option');
+        option.value = item;
+        option.textContent = item;
+        itemSelectInput.appendChild(option);
+    });
+    
+    // Add custom option at the end
+    const customOption = document.createElement('option');
+    customOption.value = 'custom';
+    customOption.textContent = '-- Type Custom Item --';
+    itemSelectInput.appendChild(customOption);
 }

@@ -30,7 +30,7 @@
     </div>
 
     <!-- Main Application (Hidden by default) -->
-    <div id="mainApp" class="main-app" style="display: none;">
+    <div id="mainApp" class="main-app main-app-hidden">
         <!-- Header -->
         <header class="header">
             <div class="header-content">
@@ -73,18 +73,22 @@
                         </div>
                         <div class="form-group">
                             <label for="itemName">Item Name:</label>
-                            <select id="itemName" required>
-                                <option value="">-- Select an Item --</option>
-                                <option value="Taabea Mix">Taabea Mix</option>
-                                <option value="3P Garlic Mix">3P Garlic Mix</option>
-                                <option value="Haccer MIx">Haccer MIx</option>
-                                <option value="Kongo Ointiment">Kongo Ointiment</option>
-                                <option value="Impresser Caps">Impresser Caps</option>
-                                <option value="Chochoo Soap">Chochoo Soap</option>
-                                <option value="Gifas Caps">Gifas Caps</option>
-                                <option value="Lucky V. Care">Lucky V. Care</option>
-                                <option value="Masada">Masada</option>
-                            </select>
+                            <div class="item-input-container">
+                                <select id="itemSelect" class="item-select">
+                                    <option value="">-- Select an Item --</option>
+                                    <option value="Taabea Mix">Taabea Mix</option>
+                                    <option value="3P Garlic Mix">3P Garlic Mix</option>
+                                    <option value="Haccer MIx">Haccer MIx</option>
+                                    <option value="Kongo Ointiment">Kongo Ointiment</option>
+                                    <option value="Impresser Caps">Impresser Caps</option>
+                                    <option value="Chochoo Soap">Chochoo Soap</option>
+                                    <option value="Gifas Caps">Gifas Caps</option>
+                                    <option value="Lucky V. Care">Lucky V. Care</option>
+                                    <option value="Masada">Masada</option>
+                                    <option value="custom">-- Type Custom Item --</option>
+                                </select>
+                                <input type="text" id="itemName" class="item-text-input" placeholder="Or type item name here...">
+                            </div>
                         </div>
                     </div>
                     <div class="form-row">

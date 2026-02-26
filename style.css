@@ -74,6 +74,10 @@ body {
     min-height: 100vh;
 }
 
+.main-app-hidden {
+    display: none;
+}
+
 /* Header */
 .header {
     background: linear-gradient(135deg, var(--primary-green) 0%, var(--light-green) 100%);
@@ -198,6 +202,26 @@ body {
 .form-group select:focus {
     outline: none;
     border-color: var(--accent-green);
+}
+
+/* Dual Input System Styles */
+.item-input-container {
+    position: relative;
+}
+
+.item-select,
+.item-text-input {
+    width: 100%;
+    transition: all 0.3s ease;
+}
+
+.item-text-input {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    background: var(--white);
+    display: none;
 }
 
 .calculated-fields {
