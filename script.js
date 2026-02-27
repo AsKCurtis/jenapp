@@ -37,6 +37,12 @@ const confirmMessage = document.getElementById('confirmMessage');
 const confirmYes = document.getElementById('confirmYes');
 const confirmNo = document.getElementById('confirmNo');
 
+// Login Elements
+const usernameInput = document.getElementById('username');
+const passwordInput = document.getElementById('password');
+const togglePasswordBtn = document.getElementById('togglePassword');
+const eyeIcon = document.getElementById('eyeIcon');
+
 // Form Elements
 const dateInput = document.getElementById('date');
 const itemSelectInput = document.getElementById('itemSelect');
@@ -104,6 +110,9 @@ function setupEventListeners() {
     // Login Form
     loginForm.addEventListener('submit', handleLogin);
     
+    // Password Toggle
+    togglePasswordBtn.addEventListener('click', togglePasswordVisibility);
+    
     // Logout
     logoutBtn.addEventListener('click', handleLogout);
     
@@ -152,6 +161,28 @@ function showLogin() {
 function showMainApp() {
     loginContainer.style.display = 'none';
     mainApp.style.display = 'block';
+}
+
+function togglePasswordVisibility() {
+    const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+    passwordInput.setAttribute('type', type);
+    
+    // Toggle eye icon SVG
+    const eyeIcon = document.getElementById('eyeIcon');
+    if (type === 'text') {
+        eyeIcon.innerHTML = `
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20.07a10.07 10.07 0 0 1-5.94-2.13M14.12 14.12a10.07 10.07 0 0 1 0 2.13 10.07 10.07 0 0 1 2.13-2.13M9.88 9.88a3 3 0 0 1-4.24 4.24L3.76 15.76a3 3 0 0 1 4.24-4.24l1.88-1.88a3 3 0 0 1 4.24 4.24l1.88 1.88"/>
+            </svg>
+        `;
+    } else {
+        eyeIcon.innerHTML = `
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4-8-11-8-11 8z"/>
+                <circle cx="12" cy="12" r="3"/>
+            </svg>
+        `;
+    }
 }
 
 function handleLogin(e) {

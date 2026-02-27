@@ -11,21 +11,47 @@
 <body>
     <!-- Login Container (Hidden by default) -->
     <div id="loginContainer" class="login-container">
+        <div class="login-background">
+            <div class="floating-leaves">
+                <div class="leaf leaf-1">🌿</div>
+                <div class="leaf leaf-2">🍃</div>
+                <div class="leaf leaf-3">🌱</div>
+                <div class="leaf leaf-4">🍀</div>
+                <div class="leaf leaf-5">🌿</div>
+            </div>
+        </div>
         <div class="login-card">
-            <h2>🌿 JANET APPIAH Herbal Shop</h2>
-            <p class="login-subtitle">Sales Record System</p>
-            <form id="loginForm">
-                <div class="form-group">
-                    <label for="username">Username:</label>
-                    <input type="text" id="username" required>
+            <div class="login-header">
+                <div class="logo-container">
+                    <div class="logo">🌿</div>
                 </div>
+                <h2>JANET APPIAH</h2>
+                <p class="tagline">Herbal Shop</p>
+                <p class="login-subtitle">Sales Record System</p>
+            </div>
+            <form id="loginForm" class="login-form">
                 <div class="form-group">
-                    <label for="password">Password:</label>
-                    <input type="password" id="password" required>
+                    <input type="text" id="username" class="form-input" placeholder="Enter username" required>
                 </div>
-                <button type="submit" class="btn btn-primary">Login</button>
+                <div class="form-group password-group">
+                    <div class="password-input-container">
+                        <input type="password" id="password" class="form-input" placeholder="Enter password" required>
+                        <button type="button" id="togglePassword" class="toggle-password" aria-label="Toggle password visibility">
+                            <svg id="eyeIcon" class="eye-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4-8-11-8-11 8z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary login-btn">
+                    <span class="btn-text">Sign In</span>
+                    <span class="btn-loader">⏳</span>
+                </button>
             </form>
-            <p class="login-hint">Default: admin / herbal123</p>
+            <div class="login-footer">
+                <p class="version-info">Version 1.0.0</p>
+            </div>
         </div>
     </div>
 
